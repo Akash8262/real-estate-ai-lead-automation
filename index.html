@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrimeNest Realty — Property Enquiry</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f4f6f9; margin: 0; padding: 30px 16px; display: flex; justify-content: center; }
+    .card { background: #ffffff; max-width: 540px; width: 100%; padding: 28px 32px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 6px; color: #1a202c; }
+    p.sub { margin: 0 0 22px; color: #718096; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #2d3748; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 14px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #2b6cb0; }
+    button { width: 100%; margin-top: 18px; padding: 12px; background: #2b6cb0; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #2c5282; }
+    button:disabled { background: #a0aec0; cursor: not-allowed; }
+    .status { margin-top: 16px; padding: 12px; border-radius: 8px; font-size: 14px; display: none; }
+    .success { background: #e6fffa; color: #234e52; border: 1px solid #81e6d9; }
+    .error { background: #fff5f5; color: #742a2a; border: 1px solid #feb2b2; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Find Your Ideal Property</h2>
+    <p class="sub">Share your requirements and our property advisor will reach out shortly.</p>
+
+    <form id="leadForm">
+      <div class="grid">
+        <div>
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" name="name" placeholder="Rahul Sharma" required />
+        </div>
+        <div>
+          <label for="phone">Phone Number (10 digits) *</label>
+          <input type="tel" id="phone" name="phone" placeholder="9876543210" required />
+        </div>
+        <div class="full">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" name="email" placeholder="rahul@example.com" required />
+        </div>
+        <div>
+          <label for="location">Preferred Location</label>
+          <input type="text" id="location" name="location" placeholder="e.g., Baner, Pune" />
+        </div>
+        <div>
+          <label for="budget">Budget Range</label>
+          <input type="text" id="budget" name="budget" placeholder="e.g., 50-60 lakh" />
+        </div>
+        <div>
+          <label for="property_type">Property Type</label>
+          <select id="property_type" name="property_type">
+            <option value="1 BHK Apartment">1 BHK Apartment</option>
+            <option value="2 BHK Apartment" selected>2 BHK Apartment</option>
+            <option value="3 BHK Apartment">3 BHK Apartment</option>
+            <option value="Villa / Row House">Villa / Row House</option>
+            <option value="Commercial / Plot">Commercial / Plot</option>
+          </select>
+        </div>
+        <div>
+          <label for="purpose">Purpose</label>
+          <select id="purpose" name="purpose">
+            <option value="Buying" selected>Buying</option>
+            <option value="Renting">Renting</option>
+            <option value="Investment">Investment</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="preferred_contact">Preferred Contact Method</label>
+          <select id="preferred_contact" name="preferred_contact">
+            <option value="WhatsApp" selected>WhatsApp</option>
+            <option value="Phone Call">Phone Call</option>
+            <option value="Email">Email</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="message">Additional Requirements / Timeline</label>
+          <textarea id="message" name="message" rows="3" placeholder="Looking to buy within 30 days. Home loan pre-approved."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">Submit Property Enquiry</button>
+      <div id="statusBox" class="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://akash8262-ai.app.n8n.cloud/webhook/real-estate-lead";
+
+    document.getElementById("leadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const statusBox = document.getElementById("statusBox");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      statusBox.style.display = "none";
+
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error("Server returned " + res.status);
+
+        statusBox.className = "status success";
+        statusBox.textContent = "Thank you! Your property enquiry has been received. Please check your email for confirmation.";
+        statusBox.style.display = "block";
+        e.target.reset();
+      } catch (err) {
+        statusBox.className = "status error";
+        statusBox.textContent = "Submission failed: " + err.message;
+        statusBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Property Enquiry";
+      }
+    });
+  </script>
+</body>
+</html>
